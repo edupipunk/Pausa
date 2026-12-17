@@ -1,0 +1,9 @@
+{
+  "appId": "app.pausa.calma",
+  "appName": "Pausa",
+  "webDir": "dist",
+  "backgroundColor": "#0F172A",
+  "android": {
+    "backgroundColor": "#0F172A"
+  }
+}

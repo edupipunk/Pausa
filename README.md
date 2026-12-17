@@ -1,11 +1,13 @@
-<div align="center">
+# Pausa — Apoyo tranquilo
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+Aplicación web mobile-first pensada para momentos de estrés, ansiedad y pensamientos intrusivos.
 
-  <h1>Built with AI Studio</h2>
+## Cómo generar e instalar el APK en Android desde GitHub (sin instalar nada en tu PC)
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+1. Subí este proyecto a tu repositorio usando el botón de **GitHub** en AI Studio.
+2. En tu repositorio de GitHub, entrá a la pestaña **Actions**.
+3. Vas a ver ejecutándose el workflow **Build Android APK** (tarda ~2 minutos).
+4. Al terminar, entrá al workflow y descargá el archivo **Pausa-Android-APK** (`app-debug.apk`) desde la sección **Artifacts**.
+5. Pasá el `.apk` a tu celular Android e instalalo.
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
-
-</div>
+También podés descargar la versión autocontenida en un solo archivo (`public/pausa.html`) desde el botón **Descargar HTML** en la barra superior para abrirla directamente en Chrome en Android.

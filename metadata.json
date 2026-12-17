@@ -1,0 +1,6 @@
+{
+  "name": "Pausa — Apoyo tranquilo",
+  "description": "Herramienta cotidiana de calma, respiración, manejo de pensamientos intrusivos y mini-juegos zen sin presión.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,1883 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0F172A" />
+  <title>Pausa — Apoyo tranquilo</title>
+  <meta name="description" content="Herramienta cotidiana de calma, respiración, manejo de pensamientos intrusivos y mini-juegos zen sin presión." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==========================================================================
+       PAUSA — Paleta serena 2026 & variables de diseño
+       ========================================================================== */
+    :root {
+      --bg-night: #0F172A;
+      --surface-glass: rgba(30, 41, 59, 0.58);
+      --surface-soft: rgba(15, 23, 42, 0.58);
+      --sage: #84A98C;
+      --sage-hover: #97b99e;
+      --teal: #52796F;
+      --sand: #CAD2C5;
+      --ink: #F1F5F9;
+      --ink-muted: rgba(202, 210, 197, 0.72);
+      --border-soft: rgba(202, 210, 197, 0.12);
+      --font-display: 'Fraunces', Georgia, serif;
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-family: var(--font-sans);
+      background-color: var(--bg-night);
+      color: var(--ink);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100dvh;
+      background-color: var(--bg-night);
+      background-image:
+        radial-gradient(circle at 18% 8%, rgba(82, 121, 111, 0.15), transparent 46%),
+        radial-gradient(circle at 86% 82%, rgba(132, 169, 140, 0.10), transparent 44%);
+      background-attachment: fixed;
+      letter-spacing: 0.01em;
+      line-height: 1.5;
+      display: flex;
+      flex-direction: column;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: var(--font-display);
+      font-weight: 500;
+      text-wrap: balance;
+    }
+
+    button, input, textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    button:focus-visible, input:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--sage);
+      outline-offset: 2px;
+    }
+
+    /* ==========================================================================
+       Estructura principal y barra superior
+       ========================================================================== */
+    .topbar {
+      width: 100%;
+      border-bottom: 1px solid var(--border-soft);
+      background: rgba(15, 23, 42, 0.82);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .topbar-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0 18px;
+      height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .brand {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .desktop-nav {
+      display: none;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .desktop-nav button {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--ink-muted);
+      padding: 6px 2px;
+      border-bottom: 2px solid transparent;
+      transition: color 0.16s ease, border-color 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .desktop-nav button.is-active {
+      color: var(--ink);
+      border-bottom-color: var(--sage);
+    }
+
+    .container {
+      flex: 1;
+      width: 100%;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 24px 16px calc(92px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .page-header {
+      margin-bottom: 22px;
+    }
+
+    .page-kicker {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--sage);
+      margin-bottom: 6px;
+    }
+
+    .page-title {
+      font-size: clamp(1.5rem, 3vw, 2rem);
+      color: var(--ink);
+    }
+
+    /* ==========================================================================
+       Tarjetas y grillas
+       ========================================================================== */
+    .card {
+      background: var(--surface-glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-soft);
+      border-radius: 24px;
+      padding: 24px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.is-active {
+      display: block;
+    }
+
+    .muted-copy {
+      font-size: 0.875rem;
+      color: var(--ink-muted);
+      line-height: 1.6;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ==========================================================================
+       Botones y entradas
+       ========================================================================== */
+    .btn-primary {
+      min-height: 48px;
+      padding: 12px 22px;
+      border-radius: 16px;
+      background: var(--sage);
+      color: var(--bg-night);
+      font-weight: 600;
+      font-size: 0.875rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background-color 0.16s ease, transform 0.14s ease, opacity 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .btn-primary:hover {
+      background: var(--sage-hover);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.4;
+      pointer-events: none;
+    }
+
+    .btn-secondary {
+      min-height: 48px;
+      padding: 12px 18px;
+      border-radius: 16px;
+      background: var(--surface-soft);
+      border: 1px solid rgba(202, 210, 197, 0.18);
+      color: var(--sand);
+      font-weight: 500;
+      font-size: 0.875rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: border-color 0.16s ease, background-color 0.16s ease, opacity 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .btn-secondary:hover {
+      border-color: rgba(202, 210, 197, 0.34);
+    }
+
+    .btn-secondary:disabled {
+      opacity: 0.4;
+      pointer-events: none;
+    }
+
+    /* ==========================================================================
+       Pestaña 1: Respirar (4-4-6) y Anclaje 3-2-1
+       ========================================================================== */
+    .breath-stage {
+      position: relative;
+      width: 260px;
+      height: 260px;
+      margin: 18px auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+
+    .breath-halo {
+      position: absolute;
+      inset: 16px;
+      border-radius: 50%;
+      background: rgba(82, 121, 111, 0.22);
+      filter: blur(18px);
+      will-change: transform;
+    }
+
+    .breath-ring {
+      position: absolute;
+      inset: 10px;
+      border-radius: 50%;
+      border: 1px solid rgba(202, 210, 197, 0.15);
+    }
+
+    .breath-orb {
+      position: relative;
+      width: 196px;
+      height: 196px;
+      border-radius: 50%;
+      border: 1px solid rgba(132, 169, 140, 0.42);
+      background: radial-gradient(circle at 35% 30%, rgba(132, 169, 140, 0.36), rgba(82, 121, 111, 0.28) 65%, rgba(15, 23, 42, 0.55));
+      box-shadow: 0 0 40px rgba(132, 169, 140, 0.16);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 16px;
+      will-change: transform;
+    }
+
+    .breath-phase-label {
+      font-size: 1.125rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .breath-seconds {
+      font-size: 1.875rem;
+      font-weight: 600;
+      color: var(--sand);
+      margin-top: 4px;
+    }
+
+    .breath-helper {
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+      margin-top: 4px;
+    }
+
+    .phase-strip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-size: 0.75rem;
+      color: rgba(202, 210, 197, 0.58);
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .phase-strip .is-current {
+      color: var(--sage);
+      font-weight: 600;
+    }
+
+    .grounding-group {
+      margin-top: 18px;
+    }
+
+    .grounding-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+      margin-bottom: 8px;
+      padding: 0 4px;
+    }
+
+    .grounding-item {
+      border-radius: 16px;
+      border: 1px solid rgba(202, 210, 197, 0.10);
+      background: var(--surface-soft);
+      margin-bottom: 8px;
+      transition: background-color 0.18s ease, border-color 0.18s ease;
+    }
+
+    .grounding-item.is-done {
+      background: rgba(82, 121, 111, 0.25);
+      border-color: rgba(132, 169, 140, 0.45);
+    }
+
+    .grounding-btn {
+      width: 100%;
+      min-height: 48px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      text-align: left;
+    }
+
+    .check-circle {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(202, 210, 197, 0.38);
+      flex-shrink: 0;
+      margin-top: 2px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: var(--bg-night);
+      transition: background-color 0.18s ease, border-color 0.18s ease;
+    }
+
+    .is-done .check-circle {
+      background: var(--sage);
+      border-color: var(--sage);
+    }
+
+    .grounding-note {
+      width: calc(100% - 46px);
+      margin: 0 14px 10px 46px;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid rgba(202, 210, 197, 0.12);
+      padding: 4px 0;
+      font-size: 0.75rem;
+      color: var(--ink);
+    }
+
+    .grounding-note::placeholder {
+      color: rgba(202, 210, 197, 0.4);
+    }
+
+    /* ==========================================================================
+       Pestaña 2: Soltar (Pensamientos intrusivos)
+       ========================================================================== */
+    .label-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .label-option {
+      min-height: 46px;
+      padding: 10px 14px;
+      border-radius: 16px;
+      background: var(--surface-soft);
+      border: 1px solid rgba(202, 210, 197, 0.12);
+      color: var(--sand);
+      font-size: 0.875rem;
+      text-align: left;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .label-option.is-selected {
+      background: rgba(82, 121, 111, 0.4);
+      border-color: var(--sage);
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .thought-textarea {
+      width: 100%;
+      margin-top: 12px;
+      border-radius: 16px;
+      background: rgba(15, 23, 42, 0.68);
+      border: 1px solid rgba(202, 210, 197, 0.15);
+      padding: 12px 14px;
+      font-size: 0.875rem;
+      resize: none;
+    }
+
+    .thought-fade-target {
+      transition: opacity 0.52s ease, transform 0.52s ease, filter 0.52s ease;
+    }
+
+    .thought-fade-target.is-fading {
+      opacity: 0;
+      transform: translateY(-14px) scale(0.97);
+      filter: blur(4px);
+    }
+
+    .reframe-box {
+      border-radius: 18px;
+      background: rgba(82, 121, 111, 0.18);
+      border: 1px solid rgba(132, 169, 140, 0.28);
+      padding: 18px;
+      margin: 18px 0;
+    }
+
+    .saved-item {
+      border-radius: 16px;
+      background: var(--surface-soft);
+      border: 1px solid rgba(202, 210, 197, 0.10);
+      padding: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    /* ==========================================================================
+       Pestaña 3: Distraer (Canvas Zen)
+       ========================================================================== */
+    .segmented {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 6px;
+      border-radius: 16px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid var(--border-soft);
+    }
+
+    .segmented button {
+      min-height: 44px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .segmented button.is-active {
+      background: var(--teal);
+      color: var(--ink);
+    }
+
+    .canvas-frame {
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid rgba(202, 210, 197, 0.15);
+      background: var(--bg-night);
+      position: relative;
+    }
+
+    .zen-canvas {
+      width: 100%;
+      height: 350px;
+      display: block;
+      touch-action: none;
+    }
+
+    .blocks-controls {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      max-width: 260px;
+      margin: 14px auto 0;
+    }
+
+    .blocks-controls button {
+      min-height: 48px;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(202, 210, 197, 0.16);
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ==========================================================================
+       Pestaña 4: Acción
+       ========================================================================== */
+    .action-row {
+      width: 100%;
+      min-height: 60px;
+      padding: 14px 16px;
+      border-radius: 18px;
+      background: var(--surface-soft);
+      border: 1px solid rgba(202, 210, 197, 0.10);
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      text-align: left;
+      margin-bottom: 10px;
+      transition: border-color 0.15s ease, background-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .action-row.is-done {
+      background: rgba(82, 121, 111, 0.2);
+      border-color: rgba(132, 169, 140, 0.4);
+      opacity: 0.75;
+    }
+
+    .action-row.is-highlighted {
+      background: rgba(132, 169, 140, 0.16);
+      border-color: var(--sage);
+    }
+
+    /* ==========================================================================
+       Pie discreto y Navegación inferior estilo Android
+       ========================================================================== */
+    .support-footer {
+      margin-top: 28px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-soft);
+      font-size: 0.75rem;
+      color: rgba(202, 210, 197, 0.6);
+      line-height: 1.6;
+      max-width: 720px;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border-soft);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    .bottom-nav-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      height: 64px;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    .bottom-nav button {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      color: rgba(202, 210, 197, 0.62);
+      font-size: 11px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .bottom-nav button.is-active {
+      color: var(--sage);
+    }
+
+    .bottom-nav svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    /* ==========================================================================
+       Responsive Desktop (>= 768px)
+       ========================================================================== */
+    @media (min-width: 640px) {
+      .label-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .card {
+        padding: 30px;
+      }
+    }
+
+    @media (min-width: 900px) {
+      .desktop-nav {
+        display: flex;
+      }
+      .bottom-nav {
+        display: none;
+      }
+      .container {
+        padding: 32px 24px 48px;
+      }
+      .grid-2 {
+        grid-template-columns: 1.05fr 0.95fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Barra superior limpia -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <span class="brand">Pausa</span>
+      <nav class="desktop-nav" aria-label="Secciones principales">
+        <button type="button" data-tab-target="respirar" class="is-active">Respirar</button>
+        <button type="button" data-tab-target="soltar">Soltar</button>
+        <button type="button" data-tab-target="distraer">Distraer</button>
+        <button type="button" data-tab-target="accion">Acción</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="page-header">
+      <p class="page-kicker">Pausa · Espacio de calma cotidiana</p>
+      <h1 class="page-title" id="page-title">Bajar el cambio y volver al cuerpo</h1>
+    </div>
+
+    <!-- Barra de música y frecuencias relajantes (Web Audio API) -->
+    <section class="card" style="padding:14px 16px; border-radius:18px; margin-bottom:20px;" aria-label="Música y frecuencias relajantes">
+      <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+        <div style="display:flex; align-items:center; gap:12px; min-width:0;">
+          <button type="button" id="sound-toggle" class="btn-secondary" style="min-height:44px; padding:8px 16px; font-size:0.8125rem;">Música calma</button>
+          <div style="min-width:0;">
+            <div style="font-size:0.8125rem; font-weight:600; color:var(--ink);">
+              <span id="sound-preset-name">Calma cálida</span> · <span id="sound-preset-hz" style="color:var(--sage);">432 Hz</span>
+            </div>
+            <p id="sound-preset-desc" class="muted-copy" style="font-size:0.72rem; margin-top:2px;">Armónico tibio y suave; ayuda a descansar el oído.</p>
+          </div>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px; margin-left:auto;">
+          <select id="sound-select" aria-label="Elegir frecuencia relajante" style="min-height:44px; border-radius:12px; background:var(--surface-soft); border:1px solid var(--border-soft); padding:6px 10px; font-size:0.75rem; color:var(--sand);">
+            <option value="432hz">432 Hz · Calma cálida</option>
+            <option value="174hz">174 Hz · Anclaje profundo</option>
+            <option value="528hz">528 Hz · Serenidad suave</option>
+            <option value="alpha10">10 Hz Alfa · Auriculares</option>
+            <option value="breeze">Brisa nocturna · Sin tono</option>
+          </select>
+          <input type="range" id="sound-volume" min="0.05" max="1" step="0.05" value="0.35" aria-label="Volumen" style="width:76px; accent-color:var(--sage);" />
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         PESTAÑA 1: RESPIRAR
+         ====================================================================== -->
+    <section id="tab-respirar" class="tab-panel is-active">
+      <div class="grid-2">
+        <article class="card" style="text-align: center;">
+          <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:10px;">
+            <h2 style="font-size:1.35rem;">Bajar el cambio</h2>
+            <span class="muted-copy tabular" style="font-size:0.75rem;">4 s · 4 s · 6 s</span>
+          </div>
+          <p class="muted-copy">Seguí el ritmo del círculo a tu propio tiempo. No hace falta hacerlo perfecto.</p>
+
+          <div class="breath-stage">
+            <div class="breath-halo" id="breath-halo"></div>
+            <div class="breath-ring"></div>
+            <div class="breath-orb" id="breath-orb">
+              <span class="breath-phase-label" id="breath-label">Cuando quieras</span>
+              <span class="breath-seconds tabular" id="breath-seconds">4 · 4 · 6</span>
+              <span class="breath-helper" id="breath-helper">Tocá iniciar para empezar</span>
+            </div>
+          </div>
+
+          <div class="phase-strip">
+            <span id="phase-inhale">Inhalar 4 s</span>
+            <span>·</span>
+            <span id="phase-hold">Sostener 4 s</span>
+            <span>·</span>
+            <span id="phase-exhale">Exhalar 6 s</span>
+          </div>
+
+          <div style="display:flex; gap:10px; justify-content:center; max-width:300px; margin:0 auto;">
+            <button type="button" class="btn-primary" id="breath-toggle" style="flex:1;">Iniciar</button>
+            <button type="button" class="btn-secondary" id="breath-reset" style="display:none;">Reiniciar</button>
+          </div>
+        </article>
+
+        <article class="card">
+          <div style="display:flex; justify-content:space-between; align-items:baseline; gap:12px;">
+            <div>
+              <h2 style="font-size:1.35rem;">Anclaje al presente</h2>
+              <p class="muted-copy" style="margin-top:4px;">3 cosas que ves, 2 que tocás, 1 que escuchás.</p>
+            </div>
+            <span class="tabular" id="grounding-count" style="font-size:0.75rem; color:var(--sage); white-space:nowrap;">0 / 6</span>
+          </div>
+
+          <div id="grounding-list"></div>
+
+          <div id="grounding-done-banner" style="display:none; margin-top:14px; padding:14px; border-radius:16px; background:rgba(82,121,111,0.25); border:1px solid rgba(132,169,140,0.35); font-size:0.875rem;">
+            Ya estás acá, en este lugar y en este momento.
+          </div>
+
+          <div style="display:flex; justify-content:flex-end; margin-top:10px;">
+            <button type="button" id="grounding-clear" style="font-size:0.75rem; color:var(--ink-muted); min-height:44px; padding:0 8px;">Volver a empezar</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         PESTAÑA 2: SOLTAR
+         ====================================================================== -->
+    <section id="tab-soltar" class="tab-panel">
+      <div class="grid-2">
+        <article class="card">
+          <h2 style="font-size:1.35rem;">Etiquetar pensamiento intrusivo</h2>
+          <p class="muted-copy" style="margin-top:4px;">Un espacio breve para tomar distancia. Nombrarlo le quita peso.</p>
+
+          <div class="thought-fade-target" id="thought-fade-target" style="margin-top:18px;">
+            <span style="font-size:0.75rem; font-weight:600; color:var(--sage);">Paso 1 · Elegí una etiqueta rápida o escribí una línea</span>
+            <div class="label-grid" id="label-grid"></div>
+            <textarea id="thought-input" class="thought-textarea" rows="2" maxlength="180" placeholder="O escribí una línea corta si te ayuda sacarlo de la cabeza..."></textarea>
+          </div>
+
+          <div class="reframe-box">
+            <span style="font-size:0.75rem; font-weight:600; color:var(--sage); display:block; margin-bottom:6px;">Paso 2 · Tomá un poco de aire</span>
+            <p style="font-size:0.9375rem; line-height:1.6;">Tener un pensamiento intrusivo no significa que sea verdad ni que defina quién sos; es solo ruido mental pasando de largo.</p>
+          </div>
+
+          <div>
+            <span style="font-size:0.75rem; font-weight:600; color:var(--sage); display:block; margin-bottom:10px;">Paso 3 · Elegí qué hacer con esto</span>
+            <div style="display:flex; flex-wrap:wrap; gap:10px;">
+              <button type="button" class="btn-primary" id="btn-let-go" style="flex:1; min-width:160px;">Dejar pasar</button>
+              <button type="button" class="btn-secondary" id="btn-save-local" style="flex:1; min-width:190px;">Guardar en rincón privado</button>
+            </div>
+            <p id="thought-feedback" style="font-size:0.75rem; color:var(--sage); margin-top:10px;"></p>
+          </div>
+        </article>
+
+        <article class="card">
+          <div style="display:flex; justify-content:space-between; align-items:baseline; gap:12px; margin-bottom:14px;">
+            <div>
+              <h3 style="font-size:1.15rem;">Rincón privado</h3>
+              <p class="muted-copy" style="font-size:0.75rem;">Solo en este dispositivo · sin servidores externos</p>
+            </div>
+            <button type="button" id="btn-clear-corner" style="font-size:0.75rem; color:var(--ink-muted); min-height:44px; display:none;">Soltar todo</button>
+          </div>
+          <div id="private-corner-list"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         PESTAÑA 3: DISTRAER (3 Mini-juegos Canvas Zen)
+         ====================================================================== -->
+    <section id="tab-distraer" class="tab-panel">
+      <article class="card">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:16px; margin-bottom:18px;">
+          <div>
+            <h2 style="font-size:1.35rem;">Mini-juegos zen sin presión</h2>
+            <p class="muted-copy" style="margin-top:4px;">Ocupá las manos y la vista un rato. Sin reloj, sin vidas ni puntajes.</p>
+          </div>
+          <div class="segmented" role="tablist" aria-label="Elegir distracción">
+            <button type="button" data-game="ripples" class="is-active">Ondas Táctiles</button>
+            <button type="button" data-game="blocks">Bloques Tranquilos</button>
+            <button type="button" data-game="board">Pizarra Efímera</button>
+          </div>
+        </div>
+
+        <!-- Juego 1: Ondas Táctiles -->
+        <div id="game-ripples" class="game-view">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px;">
+            <p class="muted-copy">Tocá o deslizá el dedo por el agua calma para expandir ondas de luz.</p>
+            <button type="button" class="btn-secondary" id="toggle-vibe" style="min-height:44px; padding:8px 14px; font-size:0.75rem;">Vibración suave: sí</button>
+          </div>
+          <div class="canvas-frame">
+            <canvas id="canvas-ripples" class="zen-canvas"></canvas>
+          </div>
+        </div>
+
+        <!-- Juego 2: Bloques Tranquilos -->
+        <div id="game-blocks" class="game-view" style="display:none;">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px;">
+            <p class="muted-copy">Acomodá las piezas a tu ritmo. Si se llena, se reinicia serenamente.</p>
+            <div style="display:flex; gap:8px;">
+              <button type="button" class="btn-secondary" id="blocks-pause" style="min-height:44px; padding:8px 14px; font-size:0.75rem;">Pausar</button>
+              <button type="button" class="btn-secondary" id="blocks-reset" style="min-height:44px; padding:8px 14px; font-size:0.75rem;">Limpiar</button>
+            </div>
+          </div>
+          <div style="display:flex; flex-direction:column; align-items:center;">
+            <div class="canvas-frame" style="padding:8px; width:auto;">
+              <canvas id="canvas-blocks" width="224" height="336" style="display:block; border-radius:12px;"></canvas>
+              <div id="blocks-notice" style="display:none; position:absolute; left:14px; right:14px; bottom:14px; background:rgba(30,41,59,0.92); border:1px solid rgba(132,169,140,0.4); border-radius:12px; padding:8px 12px; text-align:center; font-size:0.75rem;">
+                Espacio renovado con calma.
+              </div>
+            </div>
+            <div class="blocks-controls">
+              <button type="button" id="blk-left" aria-label="Mover a la izquierda">←</button>
+              <button type="button" id="blk-rotate" aria-label="Rotar pieza" style="color:var(--sage);">↻</button>
+              <button type="button" id="blk-down" aria-label="Bajar suave">↓</button>
+              <button type="button" id="blk-right" aria-label="Mover a la derecha">→</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Juego 3: Pizarra Efímera -->
+        <div id="game-board" class="game-view" style="display:none;">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px;">
+            <p class="muted-copy">Dibujá trazos luminosos con el dedo; se desvanecen solos en 4 segundos.</p>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <div id="board-colors" style="display:flex; gap:6px; padding:4px; border-radius:12px; background:var(--surface-soft); border:1px solid var(--border-soft);"></div>
+              <button type="button" class="btn-secondary" id="board-clear" style="min-height:44px; padding:8px 14px; font-size:0.75rem;">Limpiar</button>
+            </div>
+          </div>
+          <div class="canvas-frame">
+            <canvas id="canvas-board" class="zen-canvas"></canvas>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ======================================================================
+         PESTAÑA 4: ACCIÓN
+         ====================================================================== -->
+    <section id="tab-accion" class="tab-panel">
+      <div class="grid-2">
+        <article class="card">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:16px;">
+            <div>
+              <h2 style="font-size:1.35rem;">Siguiente paso</h2>
+              <p class="muted-copy" style="margin-top:4px;">Micro-acciones físicas de 2 a 10 minutos sin pelearse con la mente.</p>
+            </div>
+            <button type="button" class="btn-secondary" id="btn-suggest-action" style="min-height:44px; padding:8px 14px; font-size:0.75rem;">Elegir una al azar</button>
+          </div>
+          <div id="actions-list"></div>
+        </article>
+
+        <article class="card">
+          <h3 style="font-size:1.15rem;">Tu propio paso</h3>
+          <p class="muted-copy" style="margin-top:4px; margin-bottom:14px;">Sumá algo simple y amable que tengas cerca hoy.</p>
+          <form id="custom-action-form" style="display:flex; flex-direction:column; gap:10px;">
+            <input type="text" id="custom-action-input" maxlength="80" placeholder="Ej: regar una planta, preparar un té..." style="min-height:46px; border-radius:16px; background:rgba(15,23,42,0.68); border:1px solid rgba(202,210,197,0.16); padding:10px 14px; font-size:0.875rem;" />
+            <button type="submit" class="btn-primary">Agregar a la lista</button>
+          </form>
+        </article>
+      </div>
+    </section>
+
+    <footer class="support-footer">
+      Herramienta de apoyo cotidiano. Los pensamientos intrusivos son frecuentes, pero si te generan mucho malestar o no ceden, hablar con un profesional de salud mental es siempre una gran ayuda.
+    </footer>
+  </main>
+
+  <!-- Barra de navegación inferior estilo Android -->
+  <nav class="bottom-nav" aria-label="Navegación inferior">
+    <div class="bottom-nav-grid">
+      <button type="button" data-tab-target="respirar" class="is-active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.8 19.6A2 2 0 1 0 14 16H2"/><path d="M17.5 8a2.5 2.5 0 1 1 2 4H2"/><path d="M9.8 4.4A2 2 0 1 1 11 8H2"/></svg>
+        <span>Respirar</span>
+      </button>
+      <button type="button" data-tab-target="soltar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"/><line x1="16" y1="8" x2="2" y2="22"/><line x1="17.5" y1="15" x2="9" y2="15"/></svg>
+        <span>Soltar</span>
+      </button>
+      <button type="button" data-tab-target="distraer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+        <span>Distraer</span>
+      </button>
+      <button type="button" data-tab-target="accion">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z"/><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z"/></svg>
+        <span>Acción</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    /* ========================================================================
+       1. NAVEGACIÓN ENTRE PESTAÑAS
+       ======================================================================== */
+    const TAB_TITLES = {
+      respirar: 'Bajar el cambio y volver al cuerpo',
+      soltar: 'Tomar distancia del ruido mental',
+      distraer: 'Mini-juegos zen sin presión',
+      accion: 'Un siguiente paso pequeño y concreto',
+    };
+
+    const tabButtons = document.querySelectorAll('[data-tab-target]');
+    const tabPanels = document.querySelectorAll('.tab-panel');
+    const pageTitle = document.getElementById('page-title');
+
+    let currentTab = 'respirar';
+    let currentGame = 'ripples';
+
+    function switchTab(tabId) {
+      currentTab = tabId;
+      tabButtons.forEach((btn) => {
+        btn.classList.toggle('is-active', btn.dataset.tabTarget === tabId);
+      });
+      tabPanels.forEach((panel) => {
+        panel.classList.toggle('is-active', panel.id === 'tab-' + tabId);
+      });
+      pageTitle.textContent = TAB_TITLES[tabId] || '';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      if (tabId === 'distraer') {
+        resizeZenCanvases();
+      }
+    }
+
+    tabButtons.forEach((btn) => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tabTarget));
+    });
+
+    /* ========================================================================
+       2. PESTAÑA RESPIRAR (4-4-6) Y EJERCICIO 3-2-1
+       ======================================================================== */
+    const breathOrb = document.getElementById('breath-orb');
+    const breathHalo = document.getElementById('breath-halo');
+    const breathLabel = document.getElementById('breath-label');
+    const breathSeconds = document.getElementById('breath-seconds');
+    const breathHelper = document.getElementById('breath-helper');
+    const breathToggle = document.getElementById('breath-toggle');
+    const breathReset = document.getElementById('breath-reset');
+    const phaseInhale = document.getElementById('phase-inhale');
+    const phaseHold = document.getElementById('phase-hold');
+    const phaseExhale = document.getElementById('phase-exhale');
+
+    let breathRunning = false;
+    let breathElapsed = 0;
+    let breathLastTime = null;
+
+    function easeInOutSine(t) {
+      return -(Math.cos(Math.PI * t) - 1) / 2;
+    }
+
+    function updateBreathUI() {
+      const cycle = 14000;
+      const t = breathElapsed % cycle;
+      let label = 'Inhalá suave';
+      let helper = 'Por la nariz, sin forzar';
+      let duration = 4000;
+      let local = t;
+      let key = 'inhale';
+
+      if (t >= 4000 && t < 8000) {
+        key = 'hold';
+        label = 'Sostené';
+        helper = 'Dejá caer los hombros';
+        duration = 4000;
+        local = t - 4000;
+      } else if (t >= 8000) {
+        key = 'exhale';
+        label = 'Exhalá lento';
+        helper = 'Soltá el aire despacio';
+        duration = 6000;
+        local = t - 8000;
+      }
+
+      const progress = Math.min(1, Math.max(0, local / duration));
+      const secs = Math.max(1, Math.ceil((duration - local) / 1000));
+      let scale = 0.78;
+
+      if (!breathRunning && breathElapsed === 0) {
+        breathLabel.textContent = 'Cuando quieras';
+        breathSeconds.textContent = '4 · 4 · 6';
+        breathHelper.textContent = 'Tocá iniciar para empezar';
+      } else {
+        breathLabel.textContent = label;
+        breathSeconds.textContent = String(secs);
+        breathHelper.textContent = helper;
+
+        if (key === 'inhale') scale = 0.74 + 0.28 * easeInOutSine(progress);
+        else if (key === 'hold') scale = 1.02 + 0.015 * Math.sin(progress * Math.PI);
+        else scale = 1.02 - 0.28 * easeInOutSine(progress);
+      }
+
+      breathOrb.style.transform = `scale(${scale})`;
+      breathHalo.style.transform = `scale(${scale * 1.06})`;
+
+      const activeAny = breathRunning || breathElapsed > 0;
+      phaseInhale.classList.toggle('is-current', activeAny && key === 'inhale');
+      phaseHold.classList.toggle('is-current', activeAny && key === 'hold');
+      phaseExhale.classList.toggle('is-current', activeAny && key === 'exhale');
+
+      breathToggle.textContent = breathRunning ? 'Pausar' : (breathElapsed > 0 ? 'Continuar' : 'Iniciar');
+      breathReset.style.display = breathElapsed > 0 ? 'inline-flex' : 'none';
+    }
+
+    function breathLoop(now) {
+      if (breathRunning) {
+        if (breathLastTime === null) breathLastTime = now;
+        breathElapsed = (breathElapsed + (now - breathLastTime)) % 14000;
+        breathLastTime = now;
+        updateBreathUI();
+      } else {
+        breathLastTime = null;
+      }
+      requestAnimationFrame(breathLoop);
+    }
+
+    breathToggle.addEventListener('click', () => {
+      breathRunning = !breathRunning;
+      if (!breathRunning) breathLastTime = null;
+      updateBreathUI();
+    });
+
+    breathReset.addEventListener('click', () => {
+      breathRunning = false;
+      breathElapsed = 0;
+      breathLastTime = null;
+      updateBreathUI();
+    });
+
+    requestAnimationFrame(breathLoop);
+
+    // Ejercicio 5 sentidos (3 ves, 2 tocás, 1 escuchás)
+    const GROUNDING_GROUPS = [
+      {
+        title: '3 cosas que ves ahora',
+        items: [
+          { id: 'v1', text: 'Algo con luz o brillo suave', hint: 'Una ventana, una lámpara o un reflejo' },
+          { id: 'v2', text: 'Un color tranquilo cerca tuyo', hint: 'En la pared, la ropa o un objeto' },
+          { id: 'v3', text: 'Una línea o forma quieta', hint: 'El borde de una mesa, una planta' },
+        ],
+      },
+      {
+        title: '2 cosas que tocás',
+        items: [
+          { id: 't1', text: 'El apoyo de tus pies o tu cuerpo', hint: 'El peso sobre el piso, la silla o la cama' },
+          { id: 't2', text: 'Una textura con tus manos', hint: 'La tela de tu ropa, algo tibio o frío' },
+        ],
+      },
+      {
+        title: '1 cosa que escuchás',
+        items: [
+          { id: 'e1', text: 'Un sonido real en este momento', hint: 'Lejano o cercano, sin juzgarlo' },
+        ],
+      },
+    ];
+
+    const groundingState = {};
+    const groundingListEl = document.getElementById('grounding-list');
+    const groundingCountEl = document.getElementById('grounding-count');
+    const groundingDoneBanner = document.getElementById('grounding-done-banner');
+
+    function renderGrounding() {
+      groundingListEl.innerHTML = '';
+      let doneTotal = 0;
+      let total = 0;
+
+      GROUNDING_GROUPS.forEach((group) => {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'grounding-group';
+        const header = document.createElement('div');
+        header.className = 'grounding-header';
+        header.innerHTML = `<span>${group.title}</span>`;
+        wrapper.appendChild(header);
+
+        group.items.forEach((item) => {
+          total++;
+          const isDone = Boolean(groundingState[item.id]);
+          if (isDone) doneTotal++;
+
+          const card = document.createElement('div');
+          card.className = 'grounding-item' + (isDone ? ' is-done' : '');
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'grounding-btn';
+          btn.innerHTML = `
+            <span class="check-circle">${isDone ? '✓' : ''}</span>
+            <div>
+              <div style="font-size:0.875rem; font-weight:500;">${item.text}</div>
+              <div style="font-size:0.75rem; color:var(--ink-muted);">${item.hint}</div>
+            </div>
+          `;
+          btn.addEventListener('click', () => {
+            groundingState[item.id] = !groundingState[item.id];
+            renderGrounding();
+          });
+
+          const note = document.createElement('input');
+          note.type = 'text';
+          note.className = 'grounding-note';
+          note.placeholder = 'Anotar en una palabra (opcional)...';
+          note.value = groundingState[item.id + '_note'] || '';
+          note.addEventListener('input', (e) => {
+            groundingState[item.id + '_note'] = e.target.value;
+          });
+
+          card.appendChild(btn);
+          card.appendChild(note);
+          wrapper.appendChild(card);
+        });
+
+        groundingListEl.appendChild(wrapper);
+      });
+
+      groundingCountEl.textContent = `${doneTotal} / ${total}`;
+      groundingDoneBanner.style.display = doneTotal === total ? 'block' : 'none';
+    }
+
+    document.getElementById('grounding-clear').addEventListener('click', () => {
+      Object.keys(groundingState).forEach((k) => delete groundingState[k]);
+      renderGrounding();
+    });
+
+    renderGrounding();
+
+    /* ========================================================================
+       3. PESTAÑA SOLTAR (Etiquetado + localStorage Rincón Privado)
+       ======================================================================== */
+    const QUICK_LABELS = [
+      'Escenario catastrófico',
+      'Duda molesta',
+      'Idea que no pedí',
+      'Crítica dura',
+    ];
+    const THOUGHT_STORAGE_KEY = 'pausa_rincon_privado_v1';
+
+    let selectedLabel = QUICK_LABELS[0];
+    const labelGrid = document.getElementById('label-grid');
+    const thoughtInput = document.getElementById('thought-input');
+    const thoughtFadeTarget = document.getElementById('thought-fade-target');
+    const thoughtFeedback = document.getElementById('thought-feedback');
+    const cornerListEl = document.getElementById('private-corner-list');
+    const clearCornerBtn = document.getElementById('btn-clear-corner');
+
+    function renderLabels() {
+      labelGrid.innerHTML = '';
+      QUICK_LABELS.forEach((lbl) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'label-option' + (selectedLabel === lbl ? ' is-selected' : '');
+        btn.textContent = lbl;
+        btn.addEventListener('click', () => {
+          selectedLabel = selectedLabel === lbl ? '' : lbl;
+          thoughtFeedback.textContent = '';
+          renderLabels();
+        });
+        labelGrid.appendChild(btn);
+      });
+    }
+
+    function loadCorner() {
+      try {
+        const raw = localStorage.getItem(THOUGHT_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveCorner(items) {
+      try {
+        localStorage.setItem(THOUGHT_STORAGE_KEY, JSON.stringify(items));
+      } catch {
+        // Silencioso si el almacenamiento está lleno
+      }
+    }
+
+    function renderCorner() {
+      const items = loadCorner();
+      clearCornerBtn.style.display = items.length > 0 ? 'inline-block' : 'none';
+      if (items.length === 0) {
+        cornerListEl.innerHTML = `
+          <div style="border-radius:16px; background:var(--surface-soft); border:1px solid rgba(202,210,197,0.10); padding:22px; text-align:center;">
+            <p class="muted-copy">Tu rincón privado está vacío.</p>
+            <p class="muted-copy" style="font-size:0.75rem; margin-top:6px;">Si dejás pasar un pensamiento, desaparece sin dejar rastro.</p>
+          </div>
+        `;
+        return;
+      }
+
+      cornerListEl.innerHTML = '';
+      items.forEach((item) => {
+        const row = document.createElement('div');
+        row.className = 'saved-item';
+        const dateStr = new Date(item.createdAt).toLocaleDateString('es-AR', {
+          day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit',
+        });
+
+        row.innerHTML = `
+          <div style="min-width:0;">
+            <div style="font-size:0.75rem; color:var(--sage); margin-bottom:4px;">
+              <strong>${escapeHtml(item.label)}</strong> · <span style="color:var(--ink-muted);">${dateStr}</span>
+            </div>
+            <p style="font-size:0.875rem; word-break:break-word;">${
+              item.text ? escapeHtml(item.text) : '<span style="color:var(--ink-muted); font-style:italic;">Solo etiquetado en silencio</span>'
+            }</p>
+          </div>
+        `;
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.textContent = '✕';
+        delBtn.setAttribute('aria-label', 'Soltar este registro');
+        delBtn.style.cssText = 'min-width:44px; min-height:44px; color:var(--ink-muted); flex-shrink:0;';
+        delBtn.addEventListener('click', () => {
+          saveCorner(loadCorner().filter((x) => x.id !== item.id));
+          renderCorner();
+        });
+
+        row.appendChild(delBtn);
+        cornerListEl.appendChild(row);
+      });
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    document.getElementById('btn-let-go').addEventListener('click', () => {
+      if (!selectedLabel && !thoughtInput.value.trim()) return;
+      thoughtFadeTarget.classList.add('is-fading');
+      thoughtFeedback.textContent = '';
+      setTimeout(() => {
+        selectedLabel = '';
+        thoughtInput.value = '';
+        renderLabels();
+        thoughtFadeTarget.classList.remove('is-fading');
+        thoughtFeedback.textContent = 'Se fue. No tenés que resolverlo ahora.';
+      }, 540);
+    });
+
+    document.getElementById('btn-save-local').addEventListener('click', () => {
+      const text = thoughtInput.value.trim();
+      if (!selectedLabel && !text) return;
+      const items = loadCorner();
+      items.unshift({
+        id: String(Date.now()),
+        label: selectedLabel || 'Pensamiento pasajero',
+        text,
+        createdAt: new Date().toISOString(),
+      });
+      saveCorner(items);
+      thoughtInput.value = '';
+      thoughtFeedback.textContent = 'Guardado solo en este dispositivo, en tu rincón privado.';
+      renderCorner();
+    });
+
+    clearCornerBtn.addEventListener('click', () => {
+      saveCorner([]);
+      renderCorner();
+    });
+
+    renderLabels();
+    renderCorner();
+
+    /* ========================================================================
+       4. PESTAÑA DISTRAER: 3 MINI-JUEGOS CANVAS ZEN
+       ======================================================================== */
+    const gameSelectorBtns = document.querySelectorAll('[data-game]');
+    const gameViews = {
+      ripples: document.getElementById('game-ripples'),
+      blocks: document.getElementById('game-blocks'),
+      board: document.getElementById('game-board'),
+    };
+
+    gameSelectorBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentGame = btn.dataset.game;
+        gameSelectorBtns.forEach((b) => b.classList.toggle('is-active', b.dataset.game === currentGame));
+        Object.entries(gameViews).forEach(([id, el]) => {
+          el.style.display = id === currentGame ? 'block' : 'none';
+        });
+        resizeZenCanvases();
+      });
+    });
+
+    // --- 4A: Ondas Táctiles ---
+    const ripplesCanvas = document.getElementById('canvas-ripples');
+    const ripplesCtx = ripplesCanvas.getContext('2d');
+    const toggleVibeBtn = document.getElementById('toggle-vibe');
+    let vibeOn = true;
+    let ripples = [];
+    let particles = [];
+    let ripplesDown = false;
+    let lastWaveTime = 0;
+    let lastVibeTime = 0;
+    const WAVE_COLORS = ['#84A98C', '#52796F', '#CAD2C5'];
+
+    toggleVibeBtn.addEventListener('click', () => {
+      vibeOn = !vibeOn;
+      toggleVibeBtn.textContent = vibeOn ? 'Vibración suave: sí' : 'Vibración suave: no';
+    });
+
+    function spawnRipple(clientX, clientY, burst) {
+      const rect = ripplesCanvas.getBoundingClientRect();
+      const x = clientX - rect.left;
+      const y = clientY - rect.top;
+      ripples.push({
+        x, y, r: 4, maxR: burst ? 150 : 115,
+        alpha: burst ? 0.72 : 0.48,
+        color: WAVE_COLORS[Math.floor(Math.random() * WAVE_COLORS.length)],
+        lw: burst ? 2.2 : 1.4,
+      });
+
+      const count = burst ? 10 : 4;
+      for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const sp = 0.5 + Math.random() * 1.1;
+        particles.push({
+          x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+          size: 1.5 + Math.random() * 2.4, alpha: 0.75, decay: 0.01,
+          color: WAVE_COLORS[Math.floor(Math.random() * WAVE_COLORS.length)],
+        });
+      }
+
+      if (vibeOn && navigator.vibrate) {
+        const now = performance.now();
+        if (burst || now - lastVibeTime > 140) {
+          try { navigator.vibrate(burst ? 14 : 7); } catch {}
+          lastVibeTime = now;
+        }
+      }
+    }
+
+    ripplesCanvas.addEventListener('pointerdown', (e) => {
+      ripplesDown = true;
+      ripplesCanvas.setPointerCapture(e.pointerId);
+      spawnRipple(e.clientX, e.clientY, true);
+    });
+    ripplesCanvas.addEventListener('pointermove', (e) => {
+      if (!ripplesDown) return;
+      const now = performance.now();
+      if (now - lastWaveTime > 45) {
+        lastWaveTime = now;
+        spawnRipple(e.clientX, e.clientY, false);
+      }
+    });
+    ripplesCanvas.addEventListener('pointerup', () => { ripplesDown = false; });
+    ripplesCanvas.addEventListener('pointercancel', () => { ripplesDown = false; });
+
+    function drawRipplesFrame() {
+      if (currentTab === 'distraer' && currentGame === 'ripples') {
+        const rect = ripplesCanvas.getBoundingClientRect();
+        ripplesCtx.fillStyle = 'rgba(15, 23, 42, 0.28)';
+        ripplesCtx.fillRect(0, 0, rect.width, rect.height);
+
+        ripples = ripples.filter((r) => {
+          r.r += 1.45;
+          r.alpha *= 0.982;
+          if (r.alpha <= 0.015 || r.r >= r.maxR) return false;
+          ripplesCtx.beginPath();
+          ripplesCtx.arc(r.x, r.y, r.r, 0, Math.PI * 2);
+          ripplesCtx.strokeStyle = r.color;
+          ripplesCtx.globalAlpha = r.alpha;
+          ripplesCtx.lineWidth = r.lw;
+          ripplesCtx.stroke();
+          return true;
+        });
+
+        particles = particles.filter((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.alpha -= p.decay;
+          if (p.alpha <= 0.015) return false;
+          ripplesCtx.beginPath();
+          ripplesCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ripplesCtx.fillStyle = p.color;
+          ripplesCtx.globalAlpha = p.alpha;
+          ripplesCtx.fill();
+          return true;
+        });
+        ripplesCtx.globalAlpha = 1;
+      }
+      requestAnimationFrame(drawRipplesFrame);
+    }
+
+    // --- 4B: Bloques Tranquilos ---
+    const blocksCanvas = document.getElementById('canvas-blocks');
+    const blocksCtx = blocksCanvas.getContext('2d');
+    const blocksPauseBtn = document.getElementById('blocks-pause');
+    const blocksNotice = document.getElementById('blocks-notice');
+    const B_COLS = 8;
+    const B_ROWS = 12;
+    const B_CELL = 28;
+    const B_SHAPES = [
+      { m: [[1, 1, 1]], c: '#84A98C' },
+      { m: [[1, 1], [1, 1]], c: '#CAD2C5' },
+      { m: [[1, 0], [1, 0], [1, 1]], c: '#52796F' },
+      { m: [[0, 1, 0], [1, 1, 1]], c: '#84A98C' },
+      { m: [[1, 1]], c: '#94A3B8' },
+    ];
+
+    let bGrid = Array.from({ length: B_ROWS }, () => Array(B_COLS).fill(null));
+    let bPaused = false;
+    let bClearing = null;
+    let bResetting = null;
+    let bLastDrop = performance.now();
+
+    function newBlockPiece() {
+      const s = B_SHAPES[Math.floor(Math.random() * B_SHAPES.length)];
+      return {
+        x: Math.floor((B_COLS - s.m[0].length) / 2),
+        y: 0,
+        m: s.m.map((r) => [...r]),
+        c: s.c,
+      };
+    }
+
+    let bPiece = newBlockPiece();
+
+    function bCollides(p, dx, dy, testM = p.m) {
+      for (let r = 0; r < testM.length; r++) {
+        for (let c = 0; c < testM[r].length; c++) {
+          if (!testM[r][c]) continue;
+          const nx = p.x + c + dx;
+          const ny = p.y + r + dy;
+          if (nx < 0 || nx >= B_COLS || ny >= B_ROWS) return true;
+          if (ny >= 0 && bGrid[ny][nx]) return true;
+        }
+      }
+      return false;
+    }
+
+    function bLock() {
+      for (let r = 0; r < bPiece.m.length; r++) {
+        for (let c = 0; c < bPiece.m[r].length; c++) {
+          if (bPiece.m[r][c] && bPiece.y + r >= 0) {
+            bGrid[bPiece.y + r][bPiece.x + c] = bPiece.c;
+          }
+        }
+      }
+      const full = [];
+      for (let r = 0; r < B_ROWS; r++) {
+        if (bGrid[r].every((cell) => cell !== null)) full.push(r);
+      }
+      if (full.length) bClearing = { rows: full, alpha: 1 };
+
+      const next = newBlockPiece();
+      if (bCollides(next, 0, 0)) {
+        bResetting = { alpha: 1 };
+        blocksNotice.style.display = 'block';
+        setTimeout(() => { blocksNotice.style.display = 'none'; }, 2400);
+      } else {
+        bPiece = next;
+      }
+    }
+
+    function bMove(dx) {
+      if (!bPaused && !bClearing && !bResetting && !bCollides(bPiece, dx, 0)) {
+        bPiece.x += dx;
+      }
+    }
+
+    function bRotate() {
+      if (bPaused || bClearing || bResetting) return;
+      const rows = bPiece.m.length, cols = bPiece.m[0].length;
+      const rot = Array.from({ length: cols }, () => Array(rows).fill(0));
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) rot[c][rows - 1 - r] = bPiece.m[r][c];
+      }
+      if (!bCollides(bPiece, 0, 0, rot)) bPiece.m = rot;
+    }
+
+    function bDrop() {
+      if (bPaused || bClearing || bResetting) return;
+      if (!bCollides(bPiece, 0, 1)) {
+        bPiece.y += 1;
+        bLastDrop = performance.now();
+      } else {
+        bLock();
+      }
+    }
+
+    document.getElementById('blk-left').addEventListener('click', () => bMove(-1));
+    document.getElementById('blk-right').addEventListener('click', () => bMove(1));
+    document.getElementById('blk-rotate').addEventListener('click', bRotate);
+    document.getElementById('blk-down').addEventListener('click', bDrop);
+    blocksPauseBtn.addEventListener('click', () => {
+      bPaused = !bPaused;
+      blocksPauseBtn.textContent = bPaused ? 'Seguir' : 'Pausar';
+    });
+    document.getElementById('blocks-reset').addEventListener('click', () => {
+      bGrid = Array.from({ length: B_ROWS }, () => Array(B_COLS).fill(null));
+      bPiece = newBlockPiece();
+      bClearing = null;
+      bResetting = null;
+    });
+
+    function drawBlocksFrame(now) {
+      if (currentTab === 'distraer' && currentGame === 'blocks') {
+        if (!bPaused && !bClearing && !bResetting && now - bLastDrop >= 1150) {
+          bLastDrop = now;
+          bDrop();
+        }
+        if (bClearing) {
+          bClearing.alpha -= 0.035;
+          if (bClearing.alpha <= 0) {
+            const set = new Set(bClearing.rows);
+            bGrid = bGrid.filter((_, idx) => !set.has(idx));
+            while (bGrid.length < B_ROWS) bGrid.unshift(Array(B_COLS).fill(null));
+            bClearing = null;
+          }
+        }
+        if (bResetting) {
+          bResetting.alpha -= 0.03;
+          if (bResetting.alpha <= 0) {
+            bGrid = Array.from({ length: B_ROWS }, () => Array(B_COLS).fill(null));
+            bPiece = newBlockPiece();
+            bResetting = null;
+          }
+        }
+
+        blocksCtx.fillStyle = '#0F172A';
+        blocksCtx.fillRect(0, 0, B_COLS * B_CELL, B_ROWS * B_CELL);
+        blocksCtx.strokeStyle = 'rgba(202,210,197,0.06)';
+        for (let c = 1; c < B_COLS; c++) {
+          blocksCtx.beginPath(); blocksCtx.moveTo(c * B_CELL, 0); blocksCtx.lineTo(c * B_CELL, B_ROWS * B_CELL); blocksCtx.stroke();
+        }
+        for (let r = 1; r < B_ROWS; r++) {
+          blocksCtx.beginPath(); blocksCtx.moveTo(0, r * B_CELL); blocksCtx.lineTo(B_COLS * B_CELL, r * B_CELL); blocksCtx.stroke();
+        }
+
+        const drawCell = (gx, gy, col, alpha) => {
+          blocksCtx.save();
+          blocksCtx.globalAlpha = alpha;
+          blocksCtx.fillStyle = col;
+          blocksCtx.beginPath();
+          blocksCtx.roundRect(gx * B_CELL + 2.5, gy * B_CELL + 2.5, B_CELL - 5, B_CELL - 5, 6);
+          blocksCtx.fill();
+          blocksCtx.restore();
+        };
+
+        const boardAlpha = bResetting ? Math.max(0, bResetting.alpha) : 1;
+        const clearSet = bClearing ? new Set(bClearing.rows) : null;
+        for (let r = 0; r < B_ROWS; r++) {
+          for (let c = 0; c < B_COLS; c++) {
+            const cell = bGrid[r][c];
+            if (!cell) continue;
+            if (clearSet && clearSet.has(r)) drawCell(c, r, '#CAD2C5', bClearing.alpha);
+            else drawCell(c, r, cell, 0.88 * boardAlpha);
+          }
+        }
+
+        if (!bResetting && !bClearing) {
+          for (let r = 0; r < bPiece.m.length; r++) {
+            for (let c = 0; c < bPiece.m[r].length; c++) {
+              if (bPiece.m[r][c]) drawCell(bPiece.x + c, bPiece.y + r, bPiece.c, 0.96);
+            }
+          }
+        }
+      }
+      requestAnimationFrame(drawBlocksFrame);
+    }
+
+    // --- 4C: Pizarra Efímera (desvanece en 4 segundos) ---
+    const boardCanvas = document.getElementById('canvas-board');
+    const boardCtx = boardCanvas.getContext('2d');
+    const boardColorsEl = document.getElementById('board-colors');
+    const INK_COLORS = ['#84A98C', '#52796F', '#CAD2C5', '#E2E8F0'];
+    let activeInk = INK_COLORS[0];
+    let segments = [];
+    let isDrawing = false;
+    let lastPt = null;
+
+    function renderInkSwatches() {
+      boardColorsEl.innerHTML = '';
+      INK_COLORS.forEach((hex) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.style.cssText = `width:34px; height:34px; border-radius:8px; display:flex; align-items:center; justify-content:center; ${activeInk === hex ? 'outline:2px solid #F1F5F9;' : 'opacity:0.7;'}`;
+        b.innerHTML = `<span style="width:18px; height:18px; border-radius:50%; background:${hex}; display:block;"></span>`;
+        b.addEventListener('click', () => { activeInk = hex; renderInkSwatches(); });
+        boardColorsEl.appendChild(b);
+      });
+    }
+    renderInkSwatches();
+
+    document.getElementById('board-clear').addEventListener('click', () => { segments = []; });
+
+    boardCanvas.addEventListener('pointerdown', (e) => {
+      isDrawing = true;
+      boardCanvas.setPointerCapture(e.pointerId);
+      const rect = boardCanvas.getBoundingClientRect();
+      lastPt = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+      segments.push({ x1: lastPt.x, y1: lastPt.y, x2: lastPt.x + 0.5, y2: lastPt.y + 0.5, c: activeInk, t: performance.now() });
+    });
+    boardCanvas.addEventListener('pointermove', (e) => {
+      if (!isDrawing || !lastPt) return;
+      const rect = boardCanvas.getBoundingClientRect();
+      const pt = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+      segments.push({ x1: lastPt.x, y1: lastPt.y, x2: pt.x, y2: pt.y, c: activeInk, t: performance.now() });
+      lastPt = pt;
+    });
+    boardCanvas.addEventListener('pointerup', () => { isDrawing = false; lastPt = null; });
+    boardCanvas.addEventListener('pointercancel', () => { isDrawing = false; lastPt = null; });
+
+    function drawBoardFrame(now) {
+      if (currentTab === 'distraer' && currentGame === 'board') {
+        const rect = boardCanvas.getBoundingClientRect();
+        boardCtx.fillStyle = '#0F172A';
+        boardCtx.fillRect(0, 0, rect.width, rect.height);
+        boardCtx.lineCap = 'round';
+        boardCtx.lineJoin = 'round';
+
+        segments = segments.filter((s) => {
+          const age = now - s.t;
+          if (age >= 4000) return false;
+          const life = 1 - age / 4000;
+          const alpha = life * life;
+          boardCtx.save();
+          boardCtx.strokeStyle = s.c;
+          boardCtx.globalAlpha = alpha * 0.35;
+          boardCtx.lineWidth = 11;
+          boardCtx.beginPath(); boardCtx.moveTo(s.x1, s.y1); boardCtx.lineTo(s.x2, s.y2); boardCtx.stroke();
+          boardCtx.globalAlpha = alpha * 0.95;
+          boardCtx.lineWidth = 4.5;
+          boardCtx.beginPath(); boardCtx.moveTo(s.x1, s.y1); boardCtx.lineTo(s.x2, s.y2); boardCtx.stroke();
+          boardCtx.restore();
+          return true;
+        });
+      }
+      requestAnimationFrame(drawBoardFrame);
+    }
+
+    function resizeZenCanvases() {
+      [ripplesCanvas, boardCanvas].forEach((cvs) => {
+        const rect = cvs.getBoundingClientRect();
+        if (rect.width === 0) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        cvs.width = Math.floor(rect.width * dpr);
+        cvs.height = Math.floor(rect.height * dpr);
+        cvs.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+      });
+    }
+
+    window.addEventListener('resize', resizeZenCanvases);
+    requestAnimationFrame(drawRipplesFrame);
+    requestAnimationFrame(drawBlocksFrame);
+    requestAnimationFrame(drawBoardFrame);
+
+    /* ========================================================================
+       5. PESTAÑA ACCIÓN (Micro-acciones de 2 a 10 min)
+       ======================================================================== */
+    const actionsData = [
+      { id: 'a1', title: 'Tomar un vaso de agua fresca', detail: 'Despacio, sintiendo la temperatura en las manos y al tragar.', time: '2 min' },
+      { id: 'a2', title: 'Lavar un vaso o una taza', detail: 'Solo uno. Sentí el agua tibia y el movimiento simple de las manos.', time: '3 min' },
+      { id: 'a3', title: 'Estirar los hombros y el cuello', detail: 'Subí los hombros despacio al inhalar y soltalos pesados al exhalar.', time: '3 min' },
+      { id: 'a4', title: 'Cambiar de habitación o abrir una ventana', detail: 'Dejá entrar aire distinto y cambiá de paisaje aunque sea un minuto.', time: '2 min' },
+      { id: 'a5', title: 'Poner música tranquila o sonidos suaves', detail: 'Algo instrumental o conocido que acompañe sin exigir atención.', time: '5 min' },
+      { id: 'a6', title: 'Lavarse la cara con agua fresca', detail: 'Ayuda al cuerpo a bajar la activación física casi al instante.', time: '2 min' },
+      { id: 'a7', title: 'Ordenar un solo rincón chico', detail: 'Tres objetos de la mesa o doblar una prenda. Sin perfeccionismo.', time: '5–10 min' },
+    ];
+    const doneActions = {};
+    let highlightedActionId = null;
+    const actionsListEl = document.getElementById('actions-list');
+
+    function renderActions() {
+      actionsListEl.innerHTML = '';
+      actionsData.forEach((a) => {
+        const done = Boolean(doneActions[a.id]);
+        const hi = highlightedActionId === a.id;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'action-row' + (done ? ' is-done' : hi ? ' is-highlighted' : '');
+        btn.innerHTML = `
+          <span class="check-circle" style="${done ? 'background:var(--sage); border-color:var(--sage);' : ''}">${done ? '✓' : ''}</span>
+          <div style="flex:1; min-width:0;">
+            <div style="display:flex; justify-content:space-between; gap:10px; align-items:baseline;">
+              <span style="font-size:0.9375rem; font-weight:500; ${done ? 'text-decoration:line-through; color:var(--ink-muted);' : ''}">${escapeHtml(a.title)}</span>
+              <span class="tabular" style="font-size:0.75rem; color:var(--sage); white-space:nowrap;">${a.time}</span>
+            </div>
+            <p class="muted-copy" style="font-size:0.75rem; margin-top:4px;">${escapeHtml(a.detail)}</p>
+          </div>
+        `;
+        btn.addEventListener('click', () => {
+          doneActions[a.id] = !doneActions[a.id];
+          if (highlightedActionId === a.id) highlightedActionId = null;
+          renderActions();
+        });
+        actionsListEl.appendChild(btn);
+      });
+    }
+
+    document.getElementById('btn-suggest-action').addEventListener('click', () => {
+      const pool = actionsData.filter((a) => !doneActions[a.id]);
+      const list = pool.length ? pool : actionsData;
+      highlightedActionId = list[Math.floor(Math.random() * list.length)].id;
+      renderActions();
+    });
+
+    document.getElementById('custom-action-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('custom-action-input');
+      const val = input.value.trim();
+      if (!val) return;
+      const item = { id: 'c-' + Date.now(), title: val, detail: 'Un paso pequeño elegido por vos, a tu ritmo.', time: '2–5 min' };
+      actionsData.unshift(item);
+      highlightedActionId = item.id;
+      input.value = '';
+      renderActions();
+    });
+
+    renderActions();
+
+    /* ========================================================================
+       6. MOTOR DE MÚSICA Y FRECUENCIAS RELAJANTES (WEB AUDIO API)
+       ======================================================================== */
+    const SOUND_META = {
+      '432hz': { name: 'Calma cálida', hz: '432 Hz', desc: 'Armónico tibio y suave; ayuda a descansar el oído.' },
+      '174hz': { name: 'Anclaje profundo', hz: '174 Hz', desc: 'Frecuencia grave y estable para bajar tensión física.' },
+      '528hz': { name: 'Serenidad suave', hz: '528 Hz', desc: 'Acorde ambiental amable para suavizar el ritmo mental.' },
+      'alpha10': { name: 'Ondas Alfa', hz: '10 Hz (200/210 Hz)', desc: 'Binaural suave asociado a calma despierta (mejor con auriculares).' },
+      'breeze': { name: 'Brisa nocturna', hz: 'Ruido cálido', desc: 'Textura suave tipo lluvia o viento lejano sin tonos.' },
+    };
+
+    const soundToggleBtn = document.getElementById('sound-toggle');
+    const soundSelectEl = document.getElementById('sound-select');
+    const soundVolumeEl = document.getElementById('sound-volume');
+    const soundNameEl = document.getElementById('sound-preset-name');
+    const soundHzEl = document.getElementById('sound-preset-hz');
+    const soundDescEl = document.getElementById('sound-preset-desc');
+
+    let audioCtx = null;
+    let masterGain = null;
+    let stopActiveSound = null;
+    let soundPlaying = false;
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new Ctx();
+        masterGain = audioCtx.createGain();
+        masterGain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+        const lp = audioCtx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.setValueAtTime(820, audioCtx.currentTime);
+        masterGain.connect(lp);
+        lp.connect(audioCtx.destination);
+      }
+      return audioCtx;
+    }
+
+    function createBrownBuffer(ctx, secs) {
+      const len = Math.floor(ctx.sampleRate * secs);
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      let last = 0;
+      for (let i = 0; i < len; i++) {
+        last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02;
+        data[i] = last * 2.6;
+      }
+      return buf;
+    }
+
+    async function startSound(presetKey) {
+      const ctx = ensureAudio();
+      if (ctx.state === 'suspended') await ctx.resume();
+      if (stopActiveSound) { stopActiveSound(); stopActiveSound = null; }
+
+      const now = ctx.currentTime;
+      const cleanups = [];
+
+      const noise = ctx.createBufferSource();
+      noise.buffer = createBrownBuffer(ctx, 5);
+      noise.loop = true;
+      const nf = ctx.createBiquadFilter();
+      nf.type = 'lowpass';
+      nf.frequency.setValueAtTime(presetKey === 'breeze' ? 380 : 260, now);
+      const ng = ctx.createGain();
+      ng.gain.setValueAtTime(presetKey === 'breeze' ? 0.55 : 0.14, now);
+      noise.connect(nf); nf.connect(ng); ng.connect(masterGain);
+      noise.start(now);
+      cleanups.push(() => { try { noise.stop(); noise.disconnect(); } catch {} });
+
+      const addOsc = (freq, lvl, pan = 0) => {
+        const osc = ctx.createOscillator();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        const vg = ctx.createGain();
+        vg.gain.setValueAtTime(lvl, now);
+        if (ctx.createStereoPanner && pan !== 0) {
+          const p = ctx.createStereoPanner();
+          p.pan.setValueAtTime(pan, now);
+          osc.connect(vg); vg.connect(p); p.connect(masterGain);
+        } else {
+          osc.connect(vg); vg.connect(masterGain);
+        }
+        osc.start(now);
+        cleanups.push(() => { try { osc.stop(); osc.disconnect(); } catch {} });
+      };
+
+      if (presetKey === '432hz') { addOsc(216, 0.24); addOsc(432, 0.14); addOsc(324, 0.09); }
+      else if (presetKey === '174hz') { addOsc(87, 0.20); addOsc(174, 0.22); addOsc(261, 0.07); }
+      else if (presetKey === '528hz') { addOsc(264, 0.22); addOsc(528, 0.12); addOsc(396, 0.09); }
+      else if (presetKey === 'alpha10') { addOsc(200, 0.18, -0.75); addOsc(210, 0.18, 0.75); addOsc(100, 0.10, 0); }
+
+      stopActiveSound = () => cleanups.forEach((fn) => fn());
+      soundPlaying = true;
+      const target = Math.max(0.01, Number(soundVolumeEl.value) * 0.55);
+      masterGain.gain.cancelScheduledValues(now);
+      masterGain.gain.setValueAtTime(0.0001, now);
+      masterGain.gain.linearRampToValueAtTime(target, now + 0.8);
+      soundToggleBtn.textContent = 'Pausar sonido';
+      soundToggleBtn.className = 'btn-primary';
+    }
+
+    function stopSound() {
+      if (!audioCtx || !masterGain) return;
+      const now = audioCtx.currentTime;
+      masterGain.gain.cancelScheduledValues(now);
+      masterGain.gain.setValueAtTime(masterGain.gain.value, now);
+      masterGain.gain.linearRampToValueAtTime(0.0001, now + 0.4);
+      const stopFn = stopActiveSound;
+      stopActiveSound = null;
+      soundPlaying = false;
+      setTimeout(() => stopFn && stopFn(), 450);
+      soundToggleBtn.textContent = 'Música calma';
+      soundToggleBtn.className = 'btn-secondary';
+    }
+
+    soundToggleBtn.addEventListener('click', () => {
+      if (soundPlaying) stopSound();
+      else startSound(soundSelectEl.value);
+    });
+
+    soundSelectEl.addEventListener('change', () => {
+      const m = SOUND_META[soundSelectEl.value];
+      soundNameEl.textContent = m.name;
+      soundHzEl.textContent = m.hz;
+      soundDescEl.textContent = m.desc;
+      if (soundPlaying) startSound(soundSelectEl.value);
+    });
+
+    soundVolumeEl.addEventListener('input', () => {
+      if (audioCtx && masterGain && soundPlaying) {
+        masterGain.gain.setTargetAtTime(Math.max(0.0001, Number(soundVolumeEl.value) * 0.55), audioCtx.currentTime, 0.08);
+      }
+    });
+  </script>
+</body>
+</html>
