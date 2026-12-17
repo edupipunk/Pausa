@@ -2,8 +2,11 @@ name: Build Android APK
 
 on:
   push:
-    branches: [ main, master ]
+    branches: [ '**' ]
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
@@ -34,24 +37,44 @@ jobs:
 
       - name: Initialize Capacitor Android project
         run: |
+          rm -rf android
           npm install --legacy-peer-deps @capacitor/core @capacitor/cli @capacitor/android
           npx cap add android
           npx cap sync android
 
       - name: Ensure Android SDK 36 and licenses
         run: |
-          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0"
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          SDKMANAGER=$(command -v sdkmanager || find "$SDK_ROOT" -name "sdkmanager" -type f 2>/dev/null | head -n 1)
+          echo "Using SDK_ROOT=$SDK_ROOT and SDKMANAGER=$SDKMANAGER"
+          if [ -n "$SDKMANAGER" ]; then
+            yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
+            "$SDKMANAGER" "platforms;android-36" "build-tools;36.0.0"
+          fi
 
       - name: Build Debug APK with Gradle
         run: |
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
+          cd ..
+          cp android/app/build/outputs/apk/debug/app-debug.apk Pausa.apk
+          ls -lh Pausa.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: Pausa-Android-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: Pausa.apk
+          if-no-files-found: error
           retention-days: 30
+
+      - name: Publish Pausa.apk to GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete android-apk -y || true
+          git push origin :refs/tags/android-apk || true
+          gh release create android-apk Pausa.apk \
+            --title "Pausa — App Android (APK)" \
+            --notes "Descargá e instalá el archivo Pausa.apk directamente en tu celular Android."
